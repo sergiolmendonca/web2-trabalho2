@@ -1,0 +1,82 @@
+<header class="border-b bg-white">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+        <h1 class="text-2xl font-semibold tracking-tight"><a href="/home">BootleGRAM</a></h1>
+        <div class="flex items-center gap-2">
+            <a class="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200" href="/publish/">
+                Nova Publicação
+            </a>
+            <div class="relative" id="user-dropdown-root">
+                <button id="user-toggle" aria-haspopup="true" aria-expanded="false"
+                    class="inline-flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200">
+                    <!-- ícone de usuário -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-700" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.2c-3.3 0-9.9 1.6-9.9 4.9V22h19.8v-2.9c0-3.3-6.6-4.9-9.9-4.9z"/>
+                    </svg>
+
+                    <!-- opcional: mostrar username -->
+                    <span class="text-sm text-gray-700 hidden sm:inline"></span>
+
+                    <!-- caret -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+
+                <!-- dropdown menu -->
+                <div id="user-menu"
+                    class="hidden absolute right-0 mt-2 w-44 bg-white border rounded-xl shadow-lg ring-1 ring-black ring-opacity-5 z-50"
+                    role="menu" aria-labelledby="user-toggle">
+                    <div class="py-1">
+                    <a href="/users/meus-dados" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">
+                        Meus dados
+                    </a>
+
+                    <!-- separador -->
+                    <div class="border-t my-1"></div>
+
+                    <a class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" href="/logout">
+                        Sair
+                    </a>
+                    </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+<script>
+  (function () {
+    const root = document.getElementById('user-dropdown-root');
+    const toggle = document.getElementById('user-toggle');
+    const menu = document.getElementById('user-menu');
+
+    function openMenu() {
+      menu.classList.remove('hidden');
+      toggle.setAttribute('aria-expanded', 'true');
+    }
+    function closeMenu() {
+      menu.classList.add('hidden');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+    function toggleMenu() {
+      if (menu.classList.contains('hidden')) openMenu(); else closeMenu();
+    }
+
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMenu();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!root.contains(e.target)) closeMenu();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMenu();
+    });
+
+    menu.addEventListener('click', (e) => {
+      if (e.target.closest('a') || e.target.closest('button')) closeMenu();
+    });
+  })();
+</script>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Simple User CRUD – Tailwind</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-50 text-gray-800 antialiased">
+    <header class="border-b bg-white">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+        <h1 class="text-2xl font-semibold tracking-tight">User Management</h1>
+        <div class="flex items-center gap-2">
+          <a class="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200" href="/users/criar">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-4"><path d="M12 4.5a.75.75 0 0 1 .75.75v6h6a.75.75 0 0 1 0 1.5h-6v6a.75.75 0 0 1-1.5 0v-6h-6a.75.75 0 0 1 0-1.5h6v-6A.75.75 0 0 1 12 4.5Z"/></svg>
+            Add User
+          </a>
+          <button class="inline-flex items-center gap-2 rounded-xl bg-black text-white px-3 py-2 text-sm font-medium hover:bg-gray-800">
+            Export
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-6">
+      <% if (typeof success !== 'undefined' && !success) { %>
+        <p style="color: red;"><%= message %></p>
+      <% } %>
+      <% if (typeof success !== 'undefined' && success) { %>
+        <p style="color: green;"><%= message %></p>
+      <% } %>
+      <!-- Filters / Toolbar (static) -->
+      <section class="mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="relative">
+          <input type="text" id="searchInput" placeholder="Search users..." class="w-full rounded-2xl border border-gray-300 bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-4 focus:ring-gray-200" />
+          <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-4 text-gray-500"><path fill-rule="evenodd" d="M10.5 3.75a6.75 6.75 0 1 1 0 13.5 6.75 6.75 0 0 1 0-13.5Zm0 1.5a5.25 5.25 0 1 0 0 10.5 5.25 5.25 0 0 0 0-10.5Zm8.03 13.28a.75.75 0 1 1-1.06 1.06l-3.25-3.25a.75.75 0 0 1 1.06-1.06l3.25 3.25Z" clip-rule="evenodd"/></svg>
+          </div>
+        </div>
+        <select id="roleSelect" class="rounded-2xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-4 focus:ring-gray-200">
+          <option value="">All Roles</option>
+          <option value="VIEWER">Viewer</option>
+          <option value="EDITOR">Editor</option>
+          <option value="MANAGER">Manager</option>
+          <option value="STUDENT">Student</option>
+          <option value="ADMIN">Admin</option>
+        </select>
+        <select id="statusSelect" class="rounded-2xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-4 focus:ring-gray-200">
+          <option value="">Any Status</option>
+          <option value="ACTIVE">Active</option>
+          <option value="INVITED">Invited</option>
+          <option value="SUSPENDED">Suspended</option>
+          <option value="INACTIVE">Inactive</option>
+          <option value="DELETED">Deleted</option>
+        </select>
+        <select id="sortSelect" class="rounded-2xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-4 focus:ring-gray-200">
+          <option value="newest">Sort: Newest</option>
+          <option value="oldest">Sort: Oldest</option>
+          <option value="alpha-asc">Sort: A → Z</option>
+          <option value="alpha-desc">Sort: Z → A</option>
+        </select>
+      </section>
+
+      <!-- Users Table -->
+       <div>
+
+      <section id="container-tabela" class="bg-white border rounded-2xl shadow-sm">
+        <%- include('partials/users-table.ejs') %>
+      </section>
+
+      
+    </main>
+
+    <footer class="max-w-6xl mx-auto px-4 py-10 text-center text-xs text-gray-500">
+      Built with Tailwind CSS – no JavaScript included.
+    </footer>
+    <script>
+      const search = document.querySelector("#searchInput");
+      const role = document.querySelector("#roleSelect");
+      const status = document.querySelector("#statusSelect");
+      const sort = document.querySelector("#sortSelect");
+      const container = document.querySelector("#container-tabela");
+
+      search.addEventListener("keyup", () => buscaUsuarios());
+      role.addEventListener("change", () => buscaUsuarios());
+      status.addEventListener("change", () => buscaUsuarios());
+      sort.addEventListener("change", () => buscaUsuarios());
+
+      const buscaUsuarios = async (page) => {
+        if (!page) page = 1;
+
+        const res = await fetch(`/users/lista-filtrada?search=${search.value}&role=${role.value}&status=${status.value}&sort=${sort.value}&page=${page}`);
+        const html = await res.text();
+        container.innerHTML = html;
+      }
+    </script>
+  </body>
+</html>

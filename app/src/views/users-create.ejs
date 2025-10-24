@@ -1,0 +1,94 @@
+<% const user = typeof model !== 'undefined' ? model : null %>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Simple User CRUD – Tailwind</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-50 text-gray-800 antialiased">
+    <header class="border-b bg-white">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+        <h1 class="text-2xl font-semibold tracking-tight">User Management</h1>
+        <div class="flex items-center gap-2">
+          <button class="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-4"><path d="M12 4.5a.75.75 0 0 1 .75.75v6h6a.75.75 0 0 1 0 1.5h-6v6a.75.75 0 0 1-1.5 0v-6h-6a.75.75 0 0 1 0-1.5h6v-6A.75.75 0 0 1 12 4.5Z"/></svg>
+            Add User
+          </button>
+          <button class="inline-flex items-center gap-2 rounded-xl bg-black text-white px-3 py-2 text-sm font-medium hover:bg-gray-800">
+            Export
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-6">
+      <% if (typeof success !== 'undefined' && !success) { %>
+        <p style="color: red;"><%= message %></p>
+      <% } %>
+      <% if (typeof success !== 'undefined' && success) { %>
+        <p style="color: green;"><%= message %></p>
+      <% } %>
+      <section class="mt-8">
+        <div class="grid gap-4 md:grid-cols-3">
+          <div class="md:col-span-2 bg-white border rounded-2xl p-5 shadow-sm">
+            <h2 class="text-lg font-semibold mb-4">Create / Edit User</h2>
+            <form action="/users/<% if (user) { %>edit<% } else { %>criar<% }%>" method="post" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <% if (user) { %><input type="hidden" name="id" value="<%= user.id %>"><% } %>
+              <div>
+                <label class="block text-sm text-gray-600 mb-1">Full Name</label>
+                <input name="name" type="text" <% if (user) { %> value="<%= user.name %>" <% } %> class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-gray-200" placeholder="Jane Doe" required/>
+              </div>
+              <div>
+                <label class="block text-sm text-gray-600 mb-1">Username</label>
+                <input name="username" type="text" <% if (user) { %> value="<%= user.username %>" <% } %> class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-gray-200" placeholder="@janedoe"/>
+              </div>
+              <div>
+                <label class="block text-sm text-gray-600 mb-1">Email</label>
+                <input name="email" type="email" <% if (user) { %> value="<%= user.email %>" <% } %> class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-gray-200" placeholder="jane@example.com" required/>
+              </div>
+              <div>
+                <label class="block text-sm text-gray-600 mb-1">Role</label>
+                <select name="role" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-gray-200" required>
+                  <option value="VIEWER" <% if (user && user.role == "VIEWER") { %> selected <% } %>>Viewer</option>
+                  <option value="EDITOR" <% if (user && user.role == "EDITOR") { %> selected <% } %>>Editor</option>
+                  <option value="MANAGER" <% if (user && user.role == "MANAGER") { %> selected <% } %>>Manager</option>
+                  <option value="STUDENT" <% if (user && user.role == "STUDENT") { %> selected <% } %>>Student</option>
+                  <option value="ADMIN" <% if (user && user.role == "ADMIN") { %> selected <% } %>>Admin</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm text-gray-600 mb-1">Status</label>
+                <select name="status" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-gray-200" required>
+                  <option value="ACTIVE" <% if (user && user.status == "ACTIVE") { %> selected <% } %>>Active</option>
+                  <option value="INVITED" <% if (user && user.status == "INVITED") { %> selected <% } %>>Invited</option>
+                  <option value="SUSPENDED" <% if (user && user.status == "SUSPENDED") { %> selected <% } %>>Suspended</option>
+                  <option value="INACTIVE" <% if (user && user.status == "INACTIVE") { %> selected <% } %>>Inactive</option>
+                  <option value="DELETED" <% if (user && user.status == "DELETED") { %> selected <% } %>>Deleted</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm text-gray-600 mb-1">Password</label>
+                <input name="password" type="password" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-gray-200" placeholder="••••••••" <% if (!user) { %> required <% } %>/>
+              </div>
+              <div>
+                <label class="block text-sm text-gray-600 mb-1">Confirm Password</label>
+                <input type="password" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-4 focus:ring-gray-200" placeholder="••••••••" <% if (!user) { %> required <% } %>/>
+              </div>
+              <div class="sm:col-span-2 flex items-center justify-end gap-2 pt-2">
+                <a href="/users/lista" class="rounded-xl border px-4 py-2 text-sm hover:bg-gray-50">Cancel</a>
+                <button type="submit" class="rounded-xl bg-black text-white px-4 py-2 text-sm">Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="max-w-6xl mx-auto px-4 py-10 text-center text-xs text-gray-500">
+      Built with Tailwind CSS – no JavaScript included.
+    </footer>
+  </body>
+</html>

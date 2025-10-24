@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BootleGRAM > Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+    <body class="bg-gray-50 text-gray-800 antialiased flex flex-col min-h-screen">
+        <%- include('partials/header') %>
+        <div class="w-full flex justify-start p-4">
+        <!-- Dropdown -->
+        <div class="w-full flex justify-end p-4">
+        <div class="relative inline-block text-right">
+          <label class="mr-2 text-gray-700 font-medium">Ordenar por:</label>
+          <select id="selectOrderBy" class="appearance-none rounded-md border border-gray-300 bg-white px-4 py-2 pr-8 text-sm text-gray-700 shadow-sm hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500">
+            <option value="recente">Mais recentes</option>
+            <option value="antigo">Mais antigas</option>
+            <option value="curtidas">Mais curtidas</option>
+          </select>
+
+          <!-- Ícone de seta à direita -->
+          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+            <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+      </div>
+      </div>
+        <main class="flex-grow flex items-center justify-center px-4 py-6">
+            <%- include('partials/publishList') %>
+        </main>
+        <%- include('partials/footer') %>
+    </body>
+</html>

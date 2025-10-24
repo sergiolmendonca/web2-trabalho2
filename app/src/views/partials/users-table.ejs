@@ -1,0 +1,81 @@
+
+    <div class="overflow-x-auto rounded-2xl">
+        <table class="min-w-full text-left align-middle">
+        <thead class="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
+            <tr>
+            <th class="px-4 py-3">User</th>
+            <th class="px-4 py-3">Email</th>
+            <th class="px-4 py-3">Role</th>
+            <th class="px-4 py-3">Status</th>
+            <th class="px-4 py-3">Created</th>
+            <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            
+            <% dados.users.forEach(user => { %>
+
+            <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex size-9 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 text-sm font-semibold">VM</span>
+                    <div>
+                    <div class="font-medium"><%= user.name %></div>
+                    <div class="text-xs text-gray-500"><%= user.username %></div>
+                    </div>
+                </div>
+                </td>
+                <td class="px-4 py-3"><%= user.email %></td>
+                <td class="px-4 py-3">
+                <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium"><%= user.role %></span>
+                </td>
+                <td class="px-4 py-3">
+                <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium
+                <% if (user.status == 'ACTIVE') { %>
+                    bg-green-100
+                <% } else if (user.status == 'INACTIVE') { %>
+                    bg-gray-100
+                <% } else { %>
+                    bg-orange-100
+                <% } %>
+                ">
+                    <%= user.status %>
+                </span>
+                </td>
+                <td class="px-4 py-3 text-sm text-gray-600"><%= user.createdAt %></td>
+                <td class="px-4 py-3">
+                <div class="flex items-center justify-end gap-2">
+                    <a href="/users/edit/<%= user.id %>" class="rounded-xl border px-3 py-1.5 text-sm hover:bg-gray-50">Edit</a>
+                    <% if (user.role !== "ADMIN") { %>
+                    <a href="/users/delete/<%= user.id %>" class="rounded-xl bg-red-50 px-3 py-1.5 text-sm text-red-700 hover:bg-red-100">Delete</a>
+                    <% } %>
+                </div>
+                </td>
+            </tr>
+
+            <% }) %>
+
+        </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination (static) -->
+    <div class="flex items-center justify-between px-4 py-3 border-t bg-gray-50">
+        <p class="text-sm text-gray-600">Showing <span class="font-medium"><%= ((dados.page-1)*10)+1 %>–<%= ((dados.page*10)) > dados.count ? dados.count : (dados.page*10) %></span> of <span class="font-medium"><%= dados.count %></span> users</p>
+        <nav class="inline-flex items-center gap-1">
+        <% if (dados.page > 1) { %>
+        <button onclick="buscaUsuarios(<%= dados.page - 1 %>)" class="rounded-xl border px-3 py-1.5 text-sm hover:bg-gray-100">Previous</button>
+        <% } %>
+        <% for (i = 0; i < dados.count; i = i+10) { %>
+            <% if ((i/10)+1 == dados.page) { %>
+                <button class="rounded-xl bg-black text-white px-3 py-1.5 text-sm">
+            <% } else { %>
+                <button onclick="buscaUsuarios(<%=(i/10)+1%>)" class="rounded-xl border px-3 py-1.5 text-sm hover:bg-gray-100">
+            <% } %>
+            <%= (i/10)+1 %></button>
+        <% } %>
+        <% if (dados.count/10 > dados.page) { %>
+        <button onclick="buscaUsuarios(<%= (Number(1) + Number(dados.page)) %>)" class="rounded-xl border px-3 py-1.5 text-sm hover:bg-gray-100">Next</button>
+        <% } %>
+        </nav>
+    </div>

@@ -1,0 +1,90 @@
+
+<section class="w-full max-w-4xl mx-auto">
+  <div class="flex justify-center min-h-screen bg-gray-100" style="padding: 40px;">
+      <div id="feed" class="flex-grow grid grid-cols-2 sm:grid-cols-3 md:grid-cols-1 gap-4"></div>
+  </div>
+
+  <script>
+    var page = 1;
+    var hasMore = true;
+
+    const feed = document.getElementById('feed');
+    const selectOrderBy = document.getElementById('selectOrderBy');
+
+    async function loadFeed() {
+        const res = await fetch(`/publish/lista?page=${page}&orderBy=${selectOrderBy.value}`);
+
+        const html = await res.text();
+        if (html === '') {
+          hasMore = false;
+          return;
+        }
+
+        hasMore = true;
+
+        feed.insertAdjacentHTML('beforeend', html);
+        page++;
+    }
+
+    async function curtir(post) {
+        const isLiked = post.value === "true";
+
+        removeClassesCoracao(post);
+        
+        if (isLiked)
+          post.classList.add('text-gray-500');
+        else 
+          post.classList.add('text-pink-500');
+        
+        somaCurtida(post.id, !isLiked);
+        post.value = !isLiked;
+
+        await fetch('/publish/curtir', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ id: post.id, like: !isLiked })
+        });
+    }
+
+    function somaCurtida(id, soma) {
+      const curtidas = document.getElementById(`curtida-${id}`);
+      const inputCurtidas = document.getElementById(`curtida-hidden-${id}`);
+
+      let qtdCurtidas = inputCurtidas.value;
+
+      curtidas.innerHTML = `${(soma ? ++qtdCurtidas : --qtdCurtidas)} curtidas`;
+
+      inputCurtidas.value = qtdCurtidas;
+    }
+
+    function removeClassesCoracao(coracao) {
+      coracao.classList.remove('text-pink-500');
+      coracao.classList.remove('text-gray-500');
+    }
+
+    loadFeed();
+
+    window.onload = () => {
+      window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY;
+        const windowHeight = window.innerHeight;
+        const fullHeight = document.body.scrollHeight;
+
+        if ((scrollTop + windowHeight >= fullHeight - 100) && hasMore) {
+          hasMore = false;
+          loadFeed();
+        }
+      });
+
+      selectOrderBy.addEventListener('change', (event) => {
+        page = 1;
+        feed.innerHTML = "";
+
+        loadFeed();
+      });
+    }
+    
+  </script>
+</section>
